@@ -31,6 +31,11 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Prepare app icon and splash PNG assets
+        run: |
+          mkdir -p resources
+          sudo apt-get update && sudo apt-get install -y imagemagick && convert icon.jpg -resize 1024x1024! resources/icon.png && cp resources/icon.png resources/icon-only.png && cp resources/icon.png resources/splash.png
+
       - name: Generate Android icons and splash screens
         run: npx capacitor-assets generate --android
 
@@ -38,9 +43,7 @@ jobs:
         run: npx cap sync android
 
       - name: Make gradlew executable and build Debug APK
-        run: |
-          chmod +x android/gradlew
-          cd android && ./gradlew assembleDebug
+        run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
